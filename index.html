@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro con Materialize</title>
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/css/materialize.min.css">
+    
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+
+    <style>
+        .btn-align {
+            display: flex;
+            align-items: flex-end;
+            height: 77px; 
+        }
+
+        .tabla-opciones button {
+            margin-right: 5px;
+            padding: 0 10px;
+        }
+        
+        /* Estilo para la sección de registro para darle un poco de margen interno */
+        .registro-card {
+            padding: 10px;
+            border-radius: 4px;
+        }
+
+      
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        
+        <div class="row">
+            <div class="col s12">
+                <h1 class="header center-align teal-text text-darken-3">Registro de Contactos</h1>
+            </div>
+        </div>
+        
+        <div class="row teal lighten-5 registro-card">
+            
+            <div class="input-field col s6">
+                <input type="text" id="nombre">
+                <label for="nombre">Nombre</label>
+            </div>
+            <div class="input-field col s6">
+                <input type="text" id="apellido">
+                <label for="apellido">Apellido</label>
+            </div>
+            
+            <div class="input-field col s6">
+                <input type="text" id="telefono">
+                <label for="telefono">Teléfono</label>
+            </div>
+            <div class="col s6 btn-align">
+                <button class="btn waves-effect waves-light teal darken-1 col s12" id="btnGuardar">
+                    <i class="material-icons right">save</i>
+                    Guardar
+                </button>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col s12">
+                <h2 class="header teal-text text-darken-3">Listado de Registros</h2>
+                <table class="striped responsive-table teal lighten-4">
+                    <thead>
+                        <tr>
+                            <td>Nombre</td>
+                            <td>Apellido</td>
+                            <td>Teléfono</td>
+                            <td>Opciones</td>
+                        </tr>
+                    </thead>
+                    <tbody id="datos">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/materialize/1.0.0/js/materialize.min.js"></script>
+
+    <script>
+        let inputNombre = document.getElementById("nombre");
+        let inputApellido = document.getElementById("apellido");
+        let inputTelefono = document.getElementById("telefono");
+        
+        let registro = [];
+        let editando = null;
+
+    
+        document.addEventListener('DOMContentLoaded', function() {
+            M.updateTextFields();
+        });
+
+
+        document.getElementById("btnGuardar").addEventListener("click", () => {
+            // Materialize recomienda usar M.toast en lugar de alert()
+            const showToast = (message) => M.toast({html: message, classes: 'red darken-3'});
+
+            if (inputNombre.value == "") {
+                showToast("Se requiere el nombre");
+            } else if (inputApellido.value == "") {
+                showToast("Se requiere el apellido");
+            } else if (inputTelefono.value == "") {
+                showToast("Se requiere el telefono");
+            } else {
+
+                
+                if (editando === null) {
+                    let data = {
+                        id: Date.now(),
+                        nombre: inputNombre.value,
+                        apellido: inputApellido.value,
+                        telefono: inputTelefono.value
+                    };
+                    registro.push(data);
+                
+                } else {
+                    
+                    let item = registro.find(i => i.id === editando);
+                    item.nombre = inputNombre.value;
+                    item.apellido = inputApellido.value;
+                    item.telefono = inputTelefono.value;
+
+                    editando = null; 
+                }
+
+                pintar();
+                limpiar();
+            }
+        })
+
+        function limpiar() {
+           
+            inputNombre.value = "";
+            inputApellido.value = "";
+            inputTelefono.value = "";
+
+            M.updateTextFields();
+        }
+
+        function pintar() {
+            document.getElementById("datos").textContent = "";
+
+            registro.forEach((item, indice) => {
+                let tr = document.createElement("tr");
+                let tdNombre = document.createElement("td");
+                let tdApellido = document.createElement("td");
+                let tdTelefono = document.createElement("td");
+                let tdOpciones = document.createElement("td");
+                tdOpciones.className = "tabla-opciones"; 
+
+                tdNombre.textContent = item.nombre;
+                tdApellido.textContent = item.apellido;
+                tdTelefono.textContent = item.telefono;
+
+                let btneditar = document.createElement("button");
+    
+                btneditar.className = "btn-small waves-effect waves-light orange darken-1"; 
+                btneditar.textContent = "Editar";
+                btneditar.addEventListener("click", () => {
+                    inputNombre.value = item.nombre;
+                    inputApellido.value = item.apellido;
+                    inputTelefono.value = item.telefono;
+
+                    editando = item.id; 
+                    M.updateTextFields(); 
+                });
+
+                let btneliminar = document.createElement("button");
+                // Color mejorado para Eliminar
+                btneliminar.className = "btn-small waves-effect waves-light deep-orange darken-1"; 
+                btneliminar.textContent = "Eliminar";
+                btneliminar.addEventListener("click", () => {
+                    registro.splice(indice, 1);
+                    pintar();
+                });
+
+                tdOpciones.appendChild(btneditar);
+                tdOpciones.appendChild(btneliminar);
+
+                tr.appendChild(tdNombre);
+                tr.appendChild(tdApellido);
+                tr.appendChild(tdTelefono);
+                tr.appendChild(tdOpciones);
+
+                document.getElementById("datos").appendChild(tr);
+            })
+        }
+        
+        pintar();
+    </script>
+</body>
+
+</html>
